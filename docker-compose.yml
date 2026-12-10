@@ -2,19 +2,7 @@ services:
   # ==========================================
   # ZONE EXPOSÉE (net_piege - 172.28.10.0/24)
   # ==========================================
-  cowrie-ssh:
-    image: cowrie/cowrie:latest
-    container_name: cowrie-ssh
-    ports:
-      - "2222:2222"
-    volumes:
-      - ./logs/cowrie:/cowrie/cowrie-git/var/log/cowrie
-    networks:
-      net_piege:
-        ipv4_address: 172.28.10.10
-    security_opt:
-      - no-new-privileges:true
-    restart: unless-stopped
+  
 
   fake-web:
     image: nginx:alpine
@@ -33,65 +21,10 @@ services:
   # ==========================================
   # ZONE SÉCURISÉE (net_interne - sans Internet)
   # ==========================================
-  postgres-db:
-    image: postgres:16-alpine
-    container_name: postgres-db
-    env_file: .env
-    volumes:
-      - pg_data:/var/lib/postgresql/data
-    networks:
-      net_interne:
-        ipv4_address: 172.28.20.20
-    security_opt:
-      - no-new-privileges:true
-    restart: unless-stopped
+  
+  
 
-  etl-pipeline:
-    image: python:3.11-slim
-    container_name: etl-pipeline
-    command: tail -f /dev/null
-    volumes:
-      - ./pipeline:/app
-      - ./logs/cowrie:/logs/cowrie:ro
-      - ./logs/zeek:/logs/zeek:ro
-      - ./logs/snort:/logs/snort:ro
-    networks:
-      net_interne:
-        ipv4_address: 172.28.20.10
-    depends_on:
-      - postgres-db
-    security_opt:
-      - no-new-privileges:true
 
-  api-backend:
-    image: python:3.11-slim
-    container_name: api-backend
-    command: tail -f /dev/null
-    volumes:
-      - ./backend:/app
-    networks:
-      net_interne:
-        ipv4_address: 172.28.20.30
-    depends_on:
-      - postgres-db
-    security_opt:
-      - no-new-privileges:true
-
-  front-cyberbee:
-    image: node:20-alpine
-    container_name: front-cyberbee
-    command: tail -f /dev/null
-    ports:
-      - "3000:3000"
-    volumes:
-      - ./frontend:/app
-    networks:
-      net_interne:
-        ipv4_address: 172.28.20.40
-    depends_on:
-      - api-backend
-    security_opt:
-      - no-new-privileges:true
 
 volumes:
   pg_data:
