@@ -1,23 +1,31 @@
 # CyberBee — Infrastructure & Confinement (P2)
 
-## 1. Architecture Réseau & Services
-L'environnement repose sur deux réseaux Docker isolés sur la VM hôte (`192.168.95.129`) :
-- **`net_piege` (`172.28.10.0/24` / bridge `br-piege`)** : Zone exposée, bloquée en sortie via `iptables` (`DOCKER-USER`).
-  - `cowrie-ssh` (`172.28.10.10`) : Honeypot SSH exposé sur le port **2222**.
-  - `fake-web` (`172.28.10.11`) : Leurre HTTP exposé sur le port **8080** (dossier `./fake-web`).
-- **`net_interne` (`172.28.20.0/24` / `internal: true`)** : Zone sécurisée sans accès Internet.
-  - `etl-pipeline` (`172.28.20.10`) : Collecteur Python lisant `./logs/*` en lecture seule (`:ro`).
-  - `postgres-db` (`172.28.20.20`) : Base PostgreSQL 16 (identifiants dans `.env`).
-  - `api-backend` (`172.28.20.30`) : API REST Python (dossier `./backend`).
-  - `front-cyberbee` (`172.28.20.40`) : Interface Web Node.js exposée sur le port **3000** (dossier `./frontend`).
+## 1. Architecture Réseau
+L'infrastructure isole les services exposés aux attaques de la zone d'analyse interne sur l'hôte Linux (`192.168.95.129`) :
+- **`net_piege` (`172.28.10.0/24` / bridge `br-piege`)** : Zone exposée aux attaquants, verrouillée en sortie via `iptables` (`DOCKER-USER`).
+  - `fake-web` (`172.28.10.11`) : Leurre HTTP actif sur le port **8080** (`./fake-web`).
+- **`net_interne` (`172.28.20.0/24` / `internal: true`)** : Zone privée sans accès Internet.
 
-## 2. Commandes Quotidiennes
-- **Démarrer toute la plateforme :** `docker compose up -d`
-- **Vérifier l'état des conteneurs :** `docker compose ps`
-- **Voir les logs en direct :** `docker compose logs -f cowrie-ssh`
-- **Reconstruire après modification du code :** `docker compose up -d --build`
+## 2. Plan d'Adressage & Règles d'Ajout (P3 à P7)
+Pour intégrer votre service dans `docker-compose.yml`, créez votre dossier à la racine et respectez strictement ces plages IP et règles de sécurité :
+
+| Pôle | Service | Réseau | IP Fixe | Port Hôte | Dossiers / Volumes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **P3** | `cowrie-ssh` | `net_piege` | `172.28.10.10` | `2222:2222` | `./cowrie` & `./logs/cowrie` |
+| **P4** | `zeek-ids` | `net_piege` | `172.28.10.12` | *Aucun* | `./zeek` & `./logs/zeek` |
+| **P4** | `snort-ids` | `net_piege` | `172.28.10.13` | *Aucun* | `./snort` & `./logs/snort` |
+| **P5** | `etl-pipeline` | `net_interne` | `172.28.20.10` | *Aucun* | `./pipeline` + `./logs/*` en **`:ro`** |
+| **P5** | `postgres-db` | `net_interne` | `172.28.20.20` | *Aucun* | Volume `pg_data` + `env_file: .env` |
+| **P6** | `api-backend` | `net_interne` | `172.28.20.30` | *Aucun* | `./backend` |
+| **P7** | `front-cyberbee` | `net_interne` | `172.28.20.40` | `3000:3000` | `./frontend` |
+
+### Règles de sécurité obligatoires dans `docker-compose.yml`
+1. **Confinement réseau :** Ne jamais rattacher un conteneur de `net_piege` à `net_interne`.
+2. **Lecture seule (`:ro`) :** Le pipeline ETL (`P5`) doit uniquement monter les dossiers `./logs/*` en lecture seule (`:ro`).
+3. **Privilèges :** Ajouter `security_opt: [no-new-privileges:true]` sur chaque nouveau service.
+4. **Secrets :** Ne jamais écrire de mot de passe en dur ; utiliser le fichier `.env` (ignoré par Git).
+
+## 3. Commandes Quotidiennes
+- **Lancer la plateforme :** `docker compose up -d`
+- **Vérifier les conteneurs :** `docker compose ps`
 - **Arrêter proprement :** `docker compose down`
-
-## 3. Procédure d'Urgence & Restauration
-- **Couper immédiatement tout trafic conteneur :** `sudo iptables -I DOCKER-USER -j DROP`
-- **Restaurer l'environnement propre :** Éteindre la VM (`sudo shutdown -h now`) et restaurer **`Snapshot 2 - Réseau confiné validé`** dans VMware.
