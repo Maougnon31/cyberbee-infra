@@ -1,0 +1,2 @@
+# Scripts shell executes sur la VM Linux : toujours en LF, meme depuis Windows
+*.sh text eol=lf
