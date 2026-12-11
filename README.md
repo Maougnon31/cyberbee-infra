@@ -11,7 +11,7 @@ Pour intégrer votre service dans `docker-compose.yml`, créez votre dossier à 
 
 | Pôle | Service | Réseau | IP Fixe | Port Hôte | Dossiers / Volumes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **P3** | `cowrie-ssh` | `net_piege` | `172.28.10.10` | `2222:2222` | `./cowrie` & `./logs/cowrie` |
+| **P3** | `cowrie-ssh` | `net_piege` | `172.28.10.10` | `2222:2222` (SSH) + `2223:2223` (Telnet) | `./cowrie` & `./logs/cowrie` — voir [`cowrie/README.md`](cowrie/README.md) |
 | **P4** | `zeek-ids` | `net_piege` | `172.28.10.12` | *Aucun* | `./zeek` & `./logs/zeek` |
 | **P4** | `snort-ids` | `net_piege` | `172.28.10.13` | *Aucun* | `./snort` & `./logs/snort` |
 | **P5** | `etl-pipeline` | `net_interne` | `172.28.20.10` | *Aucun* | `./pipeline` + `./logs/*` en **`:ro`** |

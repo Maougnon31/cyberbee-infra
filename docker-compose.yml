@@ -2,7 +2,33 @@ services:
   # ==========================================
   # ZONE EXPOSÉE (net_piege - 172.28.10.0/24)
   # ==========================================
-  
+
+  # P3 — Honeypot SSH/Telnet interactif (Cowrie)
+  # Avant le 1er lancement : bash cowrie/init-host.sh (crée ./logs/cowrie pour l'UID 999)
+  cowrie-ssh:
+    image: cowrie/cowrie:latest
+    container_name: cowrie-ssh
+    ports:
+      - "2222:2222"   # SSH
+      - "2223:2223"   # Telnet
+    volumes:
+      - ./cowrie/etc/cowrie.cfg:/cowrie/cowrie-git/etc/cowrie.cfg:ro
+      - ./cowrie/etc/userdb.txt:/cowrie/cowrie-git/etc/userdb.txt:ro
+      - ./logs/cowrie:/cowrie/cowrie-git/var/log/cowrie
+      - cowrie_data:/cowrie/cowrie-git/var/lib/cowrie
+    networks:
+      net_piege:
+        ipv4_address: 172.28.10.10
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+    pids_limit: 256
+    mem_limit: 512m
+    restart: unless-stopped
 
   fake-web:
     image: nginx:alpine
@@ -28,6 +54,7 @@ services:
 
 volumes:
   pg_data:
+  cowrie_data:
 
 networks:
   net_piege:

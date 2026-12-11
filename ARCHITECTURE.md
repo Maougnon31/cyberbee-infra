@@ -40,7 +40,7 @@ Le service `fake-web` sert de modèle de configuration sécurisée (*Hardening*)
 Les emplacements réservés dans le fichier permettent à chaque équipe d'ajouter son conteneur sans modifier l'architecture réseau :
 
 * **Dans `net_piege` (`172.28.10.0/24`) :**
-  * `cowrie-ssh` (`172.28.10.10`) — Honeypot SSH interactif (P3)
+  * `cowrie-ssh` (`172.28.10.10`) — Honeypot SSH (`2222`) & Telnet (`2223`) interactif (P3) — détails dans `cowrie/README.md`
   * `zeek-ids` (`172.28.10.12`) & `snort-ids` (`172.28.10.13`) — Sondes réseau passives (P4)
 * **Dans `net_interne` (`172.28.20.0/24`) :**
   * `etl-pipeline` (`172.28.20.10`) & `postgres-db` (`172.28.20.20`) — Ingestion et stockage (P5)

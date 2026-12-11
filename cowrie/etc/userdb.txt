@@ -1,0 +1,29 @@
+# CyberBee - P3 : comptes acceptes par le honeypot Cowrie
+# Monte en lecture seule : /cowrie/cowrie-git/etc/userdb.txt
+#
+# ATTENTION : Cowrie lit ce fichier en ASCII strict (pas d'accents).
+#
+# Format : utilisateur:x:mot_de_passe
+#   *          = n'importe quel mot de passe
+#   !motdepasse = ce mot de passe est REFUSE (a placer avant la regle *)
+#   /regex/i   = expression reguliere (i = insensible a la casse)
+# La premiere regle qui correspond l'emporte.
+#
+# On refuse les mots de passe les plus evidents pour paraitre credible,
+# puis on accepte le reste afin de capturer l'activite post-connexion.
+
+root:x:!root
+root:x:!123456
+root:x:!/honeypot/i
+root:x:*
+
+admin:x:!admin
+admin:x:*
+
+ubuntu:x:*
+pi:x:*
+oracle:x:*
+tomcat:x:*
+
+# Tout autre utilisateur entre avec ce mot de passe precis
+*:x:somepassword
