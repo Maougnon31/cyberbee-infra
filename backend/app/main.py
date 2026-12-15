@@ -1,12 +1,11 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
 
-from app.core.database import init_db
+from fastapi import FastAPI
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    init_db()
+    # Les migrations de la base sont gérées par Alembic.
     yield
 
 

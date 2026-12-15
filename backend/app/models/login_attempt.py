@@ -30,4 +30,9 @@ class LoginAttempt(SQLModel, table=True):
         default=None,
         description="Empreinte HMAC/SHA-256 du mot de passe; ne stocke pas le secret.",
     )
+    auth_method: str | None = Field(
+        default=None,
+        max_length=50,
+        description="Méthode d'authentification : password ou public_key.",
+    )
     success: bool = Field(description="Indique si l'authentification a réussi.")

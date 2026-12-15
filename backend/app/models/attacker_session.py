@@ -3,7 +3,7 @@ from __future__ import annotations
 from app.core.utils import utc_now
 from datetime import datetime
 from uuid import UUID, uuid4
-
+from sqlalchemy import DateTime
 from sqlalchemy import Index, UniqueConstraint
 from sqlalchemy.types import Uuid
 from sqlmodel import Field, SQLModel
@@ -30,6 +30,10 @@ class AttackerSession(SQLModel, table=True):
         index=True,
         description="Honeypot sur lequel la session a été ouverte.",
     )
+    protocol: str = Field(
+        max_length=20,
+        description="Protocole utilisé : SSH ou Telnet.",
+    )
     cowrie_session_id: str = Field(
         max_length=255,
         index=True,
@@ -39,12 +43,19 @@ class AttackerSession(SQLModel, table=True):
         max_length=45,
         description="Adresse IP source de l'attaquant.",
     )
+    duration_ms: int | None = Field(
+        default=None,
+        ge=0,
+        description="Durée de la session en millisecondes.",
+    )
     started_at: datetime = Field(
         default_factory=utc_now,
+        sa_type=DateTime(timezone=True),
         description="Début de la session.",
     )
     ended_at: datetime | None = Field(
         default=None,
+        sa_type=DateTime(timezone=True),
         description="Fin de la session; NULL tant qu'elle est active.",
     )
 

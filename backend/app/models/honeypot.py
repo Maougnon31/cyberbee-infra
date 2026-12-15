@@ -4,7 +4,7 @@ from app.core.utils import utc_now
 from datetime import datetime
 from typing import Any
 from uuid import UUID, uuid4
-
+from sqlalchemy import DateTime
 from sqlalchemy import UniqueConstraint
 from sqlalchemy.types import Uuid
 from sqlmodel import Field, SQLModel, create_engine
@@ -30,5 +30,11 @@ class Honeypot(SQLModel, table=True):
     ip_address: str = Field(max_length=45, description="Adresse IPv4 ou IPv6 du honeypot.")
     created_at: datetime = Field(
         default_factory=utc_now,
+        sa_type=DateTime(timezone=True),
         description="Date de création de l'enregistrement.",
+    )
+    sensor_id: str = Field(
+        max_length=255,
+        unique=True,
+        description="Identifiant du capteur Cowrie.",
     )
