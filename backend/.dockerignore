@@ -1,0 +1,33 @@
+
+# Environnement Python
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Configuration sensible
+.env
+.env.*
+!.env.example
+
+# Tests et couverture
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Outils de développement
+.idea/
+.vscode/
+.mypy_cache/
+.ruff_cache/
+
+# Git
+.git/
+.gitignore
+
+# Documentation et fichiers temporaires
+*.log
+*.tmp
+.DS_Store
