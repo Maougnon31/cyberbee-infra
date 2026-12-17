@@ -1,0 +1,33 @@
+services:
+  wazuh.agent:
+    image: wazuh/wazuh-agent:5.0.0
+    container_name: cyberbee-wazuh-agent
+    restart: always
+
+    env_file:
+      - ./agent.env
+
+    environment:
+      WAZUH_AGENT_NAME: CyberBee-Cowrie
+
+    healthcheck:
+      test: ["CMD-SHELL", "/var/ossec/bin/wazuh-control status && test -s /var/ossec/etc/client.keys"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+    volumes:
+      - wazuh_agent_etc:/var/ossec/etc
+      - ../../logs/cowrie:/var/log/cowrie:ro
+
+    networks:
+      - wazuh_network
+
+volumes:
+  wazuh_agent_etc:
+
+networks:
+  wazuh_network:
+    external: true
+    name: single-node_default
