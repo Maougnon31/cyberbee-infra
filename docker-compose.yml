@@ -34,7 +34,7 @@ services:
     image: nginx:alpine
     container_name: fake-web
     ports:
-      - "8080:80"
+      - "8081:80"
     volumes:
       - ./fake-web:/usr/share/nginx/html:ro
     networks:
